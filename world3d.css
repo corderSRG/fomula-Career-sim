@@ -1,0 +1,159 @@
+/* ========== 3DワールドHUD ＆ 透過調整（world3d.css） ========== */
+
+#world3d-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+#world3d-canvas:active {
+  cursor: grabbing;
+}
+
+/* 旧 garage3d のキャンバスが残っていても裏に隠す */
+#garage-canvas {
+  display: none !important;
+}
+
+/* 3Dシーンが後ろから気持ちよく見えるように、UIの下に少しだけ余白を確保 */
+#app {
+  padding-bottom: 84px;
+}
+
+/* レース中はカード背景を少し透過させて、裏で走る12台の3Dマシンを見やすくする */
+body.w3d-scene-race #screen-race .gm-card,
+body.w3d-scene-race #screen-race .gm-topbar,
+body.w3d-scene-race #screen-race .gm-kpi {
+  background: rgba(8, 14, 28, 0.72);
+  backdrop-filter: blur(7px);
+}
+
+/* レース中は3D側の立体雨粒がメインになるため2D雨キャンバスを控えめにする */
+body.w3d-scene-race #rain-canvas {
+  opacity: 0.35;
+}
+
+/* 開発ツリー・リザルトも3Dマシンがうっすら映える透過に */
+body.w3d-scene-tech #screen-tech .card,
+body.w3d-scene-result #screen-result .gm-card {
+  background: rgba(10, 16, 30, 0.78);
+}
+
+/* タイトル画面でも背景の3Dマシンが映えるように少し透かす */
+body.w3d-scene-garage #screen-title .card,
+body.w3d-scene-garage #screen-home .gm-card {
+  background: rgba(10, 17, 32, 0.76);
+}
+
+/* 3D観戦モード（UIを一時的にたたんで画面いっぱい3Dレースを見る） */
+body.w3d-cinema #app {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+#app {
+  transition: opacity 0.28s ease;
+}
+
+/* 画面下のコンパクト3Dカメラ操作バー */
+.w3d-hud {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 20px);
+  overflow-x: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: linear-gradient(135deg, rgba(6, 11, 22, 0.88), rgba(15, 23, 42, 0.82));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.w3d-hud[hidden] {
+  display: none !important;
+}
+
+.w3d-hud-label {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: #38bdf8;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.w3d-hud-btn {
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: all 0.16s ease;
+}
+
+.w3d-hud-btn:hover {
+  border-color: #38bdf8;
+  color: #f8fafc;
+}
+
+.w3d-hud-btn.is-active {
+  border-color: #38bdf8;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.8), rgba(37, 99, 235, 0.68));
+  color: #f0f9ff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+}
+
+.w3d-hud-btn.is-cinema {
+  border-color: rgba(249, 115, 22, 0.6);
+  color: #fed7aa;
+}
+
+.w3d-hud-btn.is-cinema.is-active {
+  border-color: #f97316;
+  background: linear-gradient(135deg, #ea580c, #ef4444);
+  color: #fff;
+}
+
+.w3d-hud-hint {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  padding: 0 4px 0 6px;
+  white-space: nowrap;
+}
+
+/* 開発ツリーの完了トーストが下バーと重ならないよう上へずらす */
+.tt-toast {
+  bottom: 66px !important;
+}
+
+@media (max-width: 720px) {
+  .w3d-hud-hint {
+    display: none;
+  }
+  .w3d-hud {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .w3d-hud-btn {
+    font-size: 0.7rem;
+    padding: 4px 9px;
+  }
+}

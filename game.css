@@ -1,0 +1,642 @@
+/* ========== ゲーム本体専用スタイル（ホーム / レース / 結果） ========== */
+
+#screen-home[hidden],
+#screen-race[hidden],
+#screen-result[hidden],
+.gm-fl-banner[hidden],
+.gm-modal[hidden] {
+  display: none !important;
+}
+
+/* 背景レイヤー整理（ボタンが雨や3Dガレージに隠れないように） */
+#rain-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+#app {
+  position: relative;
+  z-index: 5;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 64px 16px 36px;
+}
+
+/* 共通フォント・ボックス */
+#screen-home,
+#screen-race,
+#screen-result {
+  color: var(--text-main, #f1f5f9);
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.gm-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-bottom: 2px solid rgba(239, 68, 68, 0.6);
+  background: linear-gradient(155deg, rgba(16, 25, 45, 0.88), rgba(8, 13, 25, 0.94));
+  backdrop-filter: blur(8px);
+}
+
+.gm-topbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gm-topbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gm-tier-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+}
+
+.gm-rd-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #bae6fd;
+  background: rgba(14, 116, 144, 0.34);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.gm-card {
+  border-radius: 12px;
+  padding: 16px 18px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: linear-gradient(165deg, rgba(15, 23, 42, 0.88), rgba(7, 11, 22, 0.94));
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(8px);
+}
+
+.gm-card-title {
+  margin: 0 0 10px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #7dd3fc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gm-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.gm-grid-race {
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.gm-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.gm-kpi {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+.gm-kpi span {
+  display: block;
+  font-size: 0.74rem;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.gm-kpi strong {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.gm-kpi.is-accent strong { color: #fde047; }
+.gm-kpi.is-purple strong { color: #d8b4fe; }
+.gm-kpi.is-cyan strong   { color: #38bdf8; }
+
+/* ボタン */
+.gm-btn {
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f1f5f9;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 9px 16px;
+  border-radius: 9px;
+  transition: transform 0.14s ease, filter 0.15s ease, border-color 0.15s ease;
+}
+
+.gm-btn:hover:not(:disabled) {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+}
+
+.gm-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.gm-btn-primary {
+  border: none;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.32);
+}
+
+.gm-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.gm-btn-cyan {
+  border: none;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
+}
+
+.gm-btn-purple {
+  border: none;
+  background: linear-gradient(135deg, #9333ea, #6366f1);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(147, 51, 234, 0.35);
+}
+
+.gm-btn-danger {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.gm-btn-lg {
+  padding: 13px 24px;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.gm-btn-sm {
+  padding: 6px 11px;
+  font-size: 0.78rem;
+}
+
+.gm-btn-continue {
+  margin-top: 10px;
+  display: inline-block;
+}
+
+/* パートナーセリフ */
+.gm-partner-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border-left: 4px solid #38bdf8;
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.28), rgba(15, 23, 42, 0.85));
+}
+
+.gm-partner-avatar {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #38bdf8;
+  border: 2px solid #38bdf8;
+  background: rgba(15, 23, 42, 0.95);
+  clip-path: polygon(14% 0, 100% 0, 100% 86%, 86% 100%, 0 100%, 0 14%);
+}
+
+.gm-partner-name {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #38bdf8;
+}
+
+.gm-partner-line {
+  margin: 3px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #f8fafc;
+}
+
+/* ステータスバー＆ライバル2軸バー */
+.gm-stat-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 42px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.84rem;
+}
+
+.gm-bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.95);
+  overflow: hidden;
+}
+
+.gm-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.gm-bar-cyan   { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.gm-bar-red    { background: linear-gradient(90deg, #dc2626, #f97316); }
+.gm-bar-green  { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.gm-bar-amber  { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.gm-bar-purple { background: linear-gradient(90deg, #7e22ce, #c084fc); }
+
+.gm-stat-val {
+  text-align: right;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+/* バッジ・チップ */
+.gm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.gm-chip.is-gold   { background: rgba(234, 179, 8, 0.22); border-color: #eab308; color: #fef08a; }
+.gm-chip.is-purple { background: rgba(147, 51, 234, 0.3); border-color: #c084fc; color: #f3e8ff; }
+.gm-chip.is-green  { background: rgba(22, 163, 74, 0.24); border-color: #4ade80; color: #dcfce7; }
+.gm-chip.is-red    { background: rgba(220, 38, 38, 0.28); border-color: #f87171; color: #fee2e2; }
+.gm-chip.is-cyan   { background: rgba(14, 116, 144, 0.34); border-color: #38bdf8; color: #e0f2fe; }
+
+.gm-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.gm-next-race-title {
+  margin: 4px 0 6px;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.gm-meta {
+  font-size: 0.84rem;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: 4px 0;
+}
+
+.gm-history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ========== レース画面 ========== */
+.gm-race-status {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.gm-radar-wrap {
+  margin-top: 8px;
+}
+
+.gm-radar-strip {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.gm-radar-cell {
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gm-radar-cell.is-now {
+  outline: 2px solid #f8fafc;
+}
+
+.gm-w-dry   { background: rgba(251, 191, 36, 0.22); color: #fef08a; }
+.gm-w-damp  { background: rgba(56, 189, 248, 0.32); color: #bae6fd; }
+.gm-w-wet   { background: rgba(37, 99, 235, 0.45); color: #dbeafe; }
+.gm-w-heavy { background: rgba(67, 56, 202, 0.62); color: #e0e7ff; }
+
+.gm-zoom-banner {
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(249, 115, 22, 0.55);
+  background: linear-gradient(90deg, rgba(234, 88, 12, 0.28), rgba(15, 23, 42, 0.9));
+  color: #fed7aa;
+}
+
+.gm-zoom-banner.is-sc {
+  border-color: rgba(234, 179, 8, 0.7);
+  background: linear-gradient(90deg, rgba(202, 138, 4, 0.35), rgba(15, 23, 42, 0.9));
+  color: #fef08a;
+}
+
+.gm-warn-box {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fecaca;
+  background: rgba(185, 28, 28, 0.28);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+}
+
+/* 作戦ボタン群 */
+.gm-seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.gm-seg-btn {
+  cursor: pointer;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(30, 41, 59, 0.85);
+  color: #cbd5e1;
+}
+
+.gm-seg-btn.is-active {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.55);
+  color: #f0f9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+}
+
+.gm-seg-btn.is-fl.is-active {
+  border-color: #c084fc;
+  background: rgba(147, 51, 234, 0.52);
+  color: #faf5ff;
+}
+
+.gm-tire-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+/* 順位ボード */
+.gm-standings {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.gm-stand-row {
+  display: grid;
+  grid-template-columns: 34px 1fr 56px 66px;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid transparent;
+}
+
+.gm-stand-row.is-player {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.32);
+  font-weight: 800;
+}
+
+.gm-stand-row.is-rival {
+  border-color: rgba(249, 115, 22, 0.6);
+  background: rgba(154, 52, 18, 0.24);
+}
+
+.gm-stand-pos {
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.gm-stand-gap {
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.76rem;
+  color: #cbd5e1;
+}
+
+/* 実況＆無線ログ */
+.gm-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.gm-log-item {
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.82);
+  border-left: 3px solid #64748b;
+  font-size: 0.85rem;
+  line-height: 1.48;
+}
+
+.gm-log-item.kind-fl    { border-left-color: #c084fc; background: rgba(88, 28, 135, 0.28); }
+.gm-log-item.kind-rain  { border-left-color: #38bdf8; background: rgba(12, 74, 110, 0.26); }
+.gm-log-item.kind-good  { border-left-color: #4ade80; background: rgba(20, 83, 45, 0.25); }
+.gm-log-item.kind-warn  { border-left-color: #f97316; background: rgba(124, 45, 18, 0.28); }
+.gm-log-item.kind-sc    { border-left-color: #facc15; background: rgba(113, 63, 18, 0.28); }
+
+.gm-log-head {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #94a3b8;
+  margin-bottom: 2px;
+}
+
+/* パープル FL バナー */
+.gm-fl-banner {
+  position: fixed;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  padding: 12px 24px;
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 0.94rem;
+  color: #faf5ff;
+  background: linear-gradient(135deg, #9333ea, #4f46e5);
+  border: 1px solid #d8b4fe;
+  box-shadow: 0 12px 32px rgba(147, 51, 234, 0.55);
+  pointer-events: none;
+  animation: gmPop 0.25s ease-out;
+}
+
+@keyframes gmPop {
+  from { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+  to   { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* リザルト画面 */
+.gm-result-hero {
+  text-align: center;
+  padding: 20px 16px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: linear-gradient(160deg, rgba(14, 116, 144, 0.28), rgba(15, 23, 42, 0.94));
+}
+
+.gm-result-rank {
+  font-size: 2.5rem;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fde047;
+  text-shadow: 0 0 24px rgba(250, 204, 21, 0.35);
+}
+
+.gm-awards-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.gm-choice-box {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.gm-rival-choice {
+  cursor: pointer;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #f1f5f9;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  transition: border-color 0.15s ease, transform 0.14s ease;
+}
+
+.gm-rival-choice:hover:not(:disabled) {
+  border-color: #38bdf8;
+  transform: translateY(-2px);
+}
+
+.gm-rival-choice.is-selected {
+  border-color: #4ade80;
+  background: rgba(22, 163, 74, 0.24);
+}
+
+.gm-promote-box {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  text-align: center;
+  font-weight: 800;
+  color: #fef08a;
+  border: 1px solid #eab308;
+  background: linear-gradient(135deg, rgba(202, 138, 4, 0.3), rgba(15, 23, 42, 0.92));
+}
+
+.gm-pre-start-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gm-grid-banner {
+  padding: 12px 16px;
+  border-radius: 10px;
+  border-left: 4px solid #38bdf8;
+  background: rgba(14, 116, 144, 0.24);
+}
+
+@media (max-width: 780px) {
+  .gm-grid-2,
+  .gm-grid-race,
+  .gm-choice-box { grid-template-columns: 1fr; }
+  .gm-kpis { grid-template-columns: repeat(2, 1fr); }
+  .gm-race-status { grid-template-columns: repeat(2, 1fr); }
+}

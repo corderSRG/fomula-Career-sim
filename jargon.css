@@ -1,0 +1,417 @@
+/* ========== かんたん翻訳モード専用スタイル（独立版） ========== */
+
+#jargon-dock[hidden],
+.jargon-modal[hidden],
+.jargon-tooltip[hidden],
+.vn-jargon-bar[hidden] {
+  display: none !important;
+}
+
+/* ① 上部ブロードキャストバー */
+.jargon-dock {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 46px;
+  padding: 0 18px;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, rgba(6, 11, 22, 0.92), rgba(15, 23, 42, 0.88));
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.jargon-dock::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent, #ef4444) 0%, var(--cyan, #38bdf8) 45%, transparent 100%);
+  opacity: 0.9;
+}
+
+.jargon-dock-left,
+.jargon-dock-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dock-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, #ef4444);
+  box-shadow: 0 0 10px var(--accent, #ef4444);
+  animation: jargonPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes jargonPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+@keyframes jargonFadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.dock-brand {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #cbd5e1;
+  font-style: italic;
+}
+
+.jargon-toggle-btn,
+.jargon-dict-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  transition: all 0.2s ease;
+}
+
+.jargon-toggle-btn:hover,
+.jargon-dict-btn:hover {
+  border-color: var(--cyan, #38bdf8);
+  background: rgba(14, 116, 144, 0.28);
+}
+
+.jargon-toggle-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #64748b;
+  transition: all 0.2s ease;
+}
+
+.jargon-toggle-btn.is-on {
+  border-color: #38bdf8;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.72), rgba(2, 132, 199, 0.55));
+  color: #f0f9ff;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+}
+
+.jargon-toggle-btn.is-on .jargon-toggle-dot {
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+/* バーの高さぶん本文を下げる */
+#app {
+  padding-top: 64px;
+}
+
+/* ② 専門用語ハイライト ＆ 文中（かっこ訳） */
+.jargon-term {
+  cursor: help;
+  padding: 0 3px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.16);
+  border-bottom: 2px dotted #38bdf8;
+  color: #e0f2fe;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.jargon-term:hover,
+.jargon-term:focus-visible {
+  background: rgba(56, 189, 248, 0.32);
+  color: #ffffff;
+  outline: none;
+}
+
+body.easy-jargon:not(.easy-inline-off) .jargon-term::after {
+  content: "（" attr(data-short) "）";
+  font-size: 0.78em;
+  font-weight: 500;
+  color: #7dd3fc;
+  margin-left: 1px;
+}
+
+/* ③ セリフ下の用語メモチップ */
+.vn-jargon-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  padding-right: 145px;
+  border-top: 1px dashed rgba(56, 189, 248, 0.28);
+  animation: jargonFadeUp 0.25s ease-out both;
+}
+
+.vn-jargon-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #38bdf8;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(14, 116, 144, 0.28);
+}
+
+.vn-jargon-chip {
+  cursor: pointer;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e0f2fe;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.76rem;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.vn-jargon-chip:hover {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+  background: rgba(14, 116, 144, 0.4);
+}
+
+/* ④ 解説ポップアップ（ツールチップ） */
+.jargon-tooltip {
+  position: fixed;
+  z-index: 80;
+  width: min(320px, calc(100vw - 24px));
+  padding: 13px 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  background: rgba(9, 15, 30, 0.96);
+  color: #f1f5f9;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(12px);
+  animation: jargonFadeUp 0.16s ease-out;
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.jargon-tt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.jargon-tt-term {
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.jargon-tt-short {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.jargon-tt-simple {
+  margin: 7px 0 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.jargon-tt-tip {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #fde68a;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+/* バッジの最小限フォールバック */
+.jargon-tooltip .badge,
+.jargon-modal .badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(14, 116, 144, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  white-space: nowrap;
+}
+
+/* ⑤ 用語辞典モーダル */
+.jargon-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(2, 6, 23, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.jargon-modal-panel {
+  width: 100%;
+  max-width: 820px;
+  max-height: 82vh;
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: linear-gradient(165deg, rgba(16, 24, 43, 0.96), rgba(8, 13, 25, 0.98));
+  color: #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.jargon-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.jargon-modal-head h2,
+.jargon-modal-head p {
+  margin: 0;
+}
+
+.jargon-modal-head p {
+  margin-top: 4px;
+  font-size: 0.84rem;
+  color: #94a3b8;
+}
+
+.jargon-modal-close {
+  cursor: pointer;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f1f5f9;
+  font-weight: 700;
+}
+
+.jargon-modal-close:hover {
+  border-color: #38bdf8;
+}
+
+.jargon-modal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.jargon-search {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.jargon-search:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.jargon-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.jargon-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jargon-tab {
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.85);
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.jargon-tab.is-active {
+  background: rgba(14, 116, 144, 0.55);
+  border-color: #38bdf8;
+  color: #f0f9ff;
+}
+
+.jargon-grid {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.jargon-card {
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.jargon-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.jargon-card-short {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.jargon-card-desc {
+  margin: 6px 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+}
+
+.jargon-card-tip {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #fde68a;
+}
+
+@media (max-width: 700px) {
+  .dock-brand { display: none; }
+  .jargon-grid { grid-template-columns: 1fr; }
+  .vn-jargon-bar { padding-right: 0; }
+}

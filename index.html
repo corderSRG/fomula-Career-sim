@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formula Career Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tech_tree.css">
+  <link rel="stylesheet" href="jargon.css">
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="world3d.css">
+</head>
+<body class="weather-dry">
+  <!-- 旧3Dガレージ用キャンバス（world3d.js 使用中のため無効化） -->
+  <!-- <canvas id="garage-canvas" aria-hidden="true"></canvas> -->
+
+  <!-- 雨粒アニメーション用レイヤー（背後に固定・クリックを邪魔しない） -->
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+  <div id="vn-mood-overlay" class="vn-mood-overlay" hidden></div>
+  <!-- ファステストラップ更新カットイン（普段は hidden） -->
+  <div id="fl-banner" class="fl-banner" hidden>
+    ⚡ FASTEST LAP: <span id="fl-banner-text">1:24.832</span>
+  </div>
+
+  <main id="app">
+    <!-- ========== ① タイトル画面 ========== -->
+    <section id="screen-title" class="screen screen-center">
+   <p class="eyebrow anim-glow">STORY DRIVER CAREER SIM</p>
+   <h1 id="title-text" class="anim-shine">FORMULA CAREER</h1>
+   <p id="title-tagline" class="subtitle anim-fade-up">雨上がりのグリッドから、世界一へ。</p>
+     
+     <div class="card title-card">
+        <label class="field-label" for="input-player-name">ドライバー名</label>
+        <input id="input-player-name" type="text" placeholder="例：佐藤 ハヤト" maxlength="16">
+
+        <div class="btn-stack">
+          <button id="btn-start" type="button" class="btn btn-primary">新規キャリアを始める</button>
+          <button id="btn-continue" type="button" class="btn btn-secondary" hidden>つづきから</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ② キャリアホーム画面 ========== -->
+     <!-- ========== ①-B オープニング（ノベルゲーム風） ========== -->
+    <section id="screen-prologue" class="screen screen-vn" hidden>
+      <div class="vn-topbar">
+        <span class="badge">PROLOGUE</span>
+        <div class="topbar-right">
+          <button id="btn-vn-log" type="button" class="btn btn-secondary btn-sm">ログ</button>
+          <button id="btn-vn-skip" type="button" class="btn btn-secondary btn-sm">スキップ</button>
+        </div>
+      </div>
+
+      <!-- 選択肢表示エリア -->
+      <div id="vn-choices" class="vn-choices" hidden></div>
+
+      <!-- メッセージウィンドウ -->
+      <div id="vn-box" class="vn-box" role="button" tabindex="0" aria-label="次のセリフへ">
+        <div id="vn-portrait" class="vn-portrait" hidden></div>
+        <div class="vn-body">
+          <div id="vn-speaker" class="vn-speaker" hidden>水野 ケン</div>
+          <p id="vn-text" class="vn-text"></p>
+          <div id="vn-jargon-bar" class="vn-jargon-bar" hidden></div>
+          <span id="vn-next-mark" class="vn-next-mark" hidden>▼ クリック / Enter</span>
+        </div>
+      </div>
+
+      <!-- バックログモーダル -->
+      <div id="vn-log-modal" class="vn-log-modal" hidden>
+        <div class="card vn-log-panel">
+          <div class="topbar no-margin-bar">
+            <h2 class="card-title no-margin">バックログ</h2>
+            <button id="btn-vn-log-close" type="button" class="btn btn-secondary btn-sm">閉じる</button>
+          </div>
+          <div id="vn-log-list" class="vn-log-list"></div>
+        </div>
+      </div>
+    </section>
+    <section id="screen-home" class="screen" hidden>
+      <header class="topbar">
+        <div>
+          <span id="home-chapter" class="badge">第1章</span>
+          <span id="home-season" class="meta">Season 1 / ジュニア・カート</span>
+        </div>
+        <div class="topbar-right">
+          <span class="pill">R&D: <strong id="home-rd">30</strong> pt</span>
+          <span class="pill">チーム: <strong id="home-team">ミナト・レーシング</strong></span>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <!-- 左：主人公ステータス＆次戦 -->
+        <div class="col-stack">
+          <div class="card">
+            <h2 class="card-title">次のレース</h2>
+            <p id="next-race-name" class="big-text">サクラ・スピードウェイ（全15周）</p>
+            <p id="next-race-weather" class="meta">天候予報：晴れ（降水確率 25%）</p>
+            <div class="btn-row">
+              <button id="btn-go-race" type="button" class="btn btn-primary">レースへ向かう</button>
+              <button id="btn-open-tech" type="button" class="btn btn-secondary">開発ツリー</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">ドライバー能力</h2>
+            <div id="home-stats" class="stat-list">
+              <!-- game.js が自動で埋める（今は見た目確認用の仮データ） -->
+              <div class="stat-row">
+                <span>純速さ</span>
+                <div class="bar"><div class="bar-fill" style="width: 54%;"></div></div>
+                <strong>54</strong>
+              </div>
+              <div class="stat-row">
+                <span>雨適性</span>
+                <div class="bar"><div class="bar-fill bar-cyan" style="width: 48%;"></div></div>
+                <strong>48</strong>
+              </div>
+              <div class="stat-row">
+                <span>コンディション</span>
+                <div class="bar"><div class="bar-fill bar-green" style="width: 100%;"></div></div>
+                <strong>100</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：ライバル＆相棒 -->
+        <div class="col-stack">
+          <div class="card">
+            <h2 class="card-title">ライバルとの因縁</h2>
+            <div id="home-rivals" class="rival-list">
+              <!-- 仮表示 -->
+              <div class="rival-card" style="border-left-color: #f97316;">
+                <div class="rival-head">
+                  <strong>高橋 レン</strong>
+                  <span class="meta">一発の速さ</span>
+                </div>
+                <div class="mini-meter">
+                  <span>敬意 30</span>
+                  <div class="bar"><div class="bar-fill bar-green" style="width: 30%;"></div></div>
+                </div>
+                <div class="mini-meter">
+                  <span>火花 55</span>
+                  <div class="bar"><div class="bar-fill bar-amber" style="width: 55%;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card speech-card">
+            <span class="speaker-tag">担当エンジニア・水野 ケン</span>
+            <p id="home-partner-line">「マシンの調子はいい。自信を持ってグリッドに並ぼう！」</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ③ レース画面 ========== -->
+    <section id="screen-race" class="screen" hidden>
+      <header class="topbar race-hud">
+        <div class="hud-group">
+          <span class="hud-pos" id="race-pos">P3</span>
+          <div>
+            <div id="race-lap" class="hud-lap">LAP 5 / 20</div>
+            <span id="race-mode-badge" class="badge badge-sm">5周刻み</span>
+          </div>
+        </div>
+
+        <div class="hud-weather">
+          <span id="race-weather-label">ドライ</span>
+          <div class="radar">
+            <span>降水予測</span>
+            <div class="bar bar-sm"><div id="rain-forecast-bar" class="bar-fill bar-cyan" style="width: 25%;"></div></div>
+            <strong id="rain-forecast-pct">25%</strong>
+          </div>
+        </div>
+
+        <div class="hud-fl">
+          <span class="meta">FL</span>
+          <strong id="race-fl-time">1:25.410</strong>
+        </div>
+      </header>
+
+      <div id="slip-warning" class="alert-banner" hidden>
+        ⚠ タイヤと路面が合っていません！スリップ注意！
+      </div>
+
+      <div class="grid-race">
+        <!-- 左：簡易順位表＆無線ストーリーログ -->
+        <div class="col-stack">
+          <div class="card">
+            <h2 class="card-title">順位ボード</h2>
+            <ul id="race-standings" class="standings-list">
+              <li class="is-rival"><span>P1</span><span>高橋 レン</span><span>+0.0s</span></li>
+              <li><span>P2</span><span>一般ドライバー</span><span>+1.2s</span></li>
+              <li class="is-player"><span>P3</span><span>あなた</span><span>+2.0s</span></li>
+            </ul>
+          </div>
+
+          <div class="card log-card">
+            <h2 class="card-title">無線 / レース実況</h2>
+            <div id="race-log" class="log-list">
+              <div class="log-item log-partner">
+                <strong>水野 ケン：</strong>良いスタートだ！まずは前を追おう。
+              </div>
+              <div class="log-item log-rival">
+                <strong>高橋 レン：</strong>俺のペースについてこれるか？
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：タイヤ・ペース・ピット操作 -->
+        <div class="col-stack">
+          <div class="card">
+            <h2 class="card-title">現在の状態</h2>
+            <div class="stat-row">
+              <span>タイヤ（ソフト）</span>
+              <div class="bar"><div id="tire-bar" class="bar-fill bar-amber" style="width: 78%;"></div></div>
+              <strong id="tire-pct">78%</strong>
+            </div>
+            <div class="stat-row">
+              <span>体力・集中</span>
+              <div class="bar"><div id="cond-bar" class="bar-fill bar-green" style="width: 88%;"></div></div>
+              <strong id="cond-pct">88%</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">ペース指示</h2>
+            <div class="choice-grid" id="pace-choices">
+              <button type="button" class="choice-btn" data-pace="save">セーブ</button>
+              <button type="button" class="choice-btn is-selected" data-pace="normal">標準</button>
+              <button type="button" class="choice-btn" data-pace="push">プッシュ</button>
+              <button type="button" class="choice-btn choice-fl" data-pace="fl">⚡ FLアタック</button>
+            </div>
+
+            <h2 class="card-title mt">ピット / タイヤ選択</h2>
+            <div class="choice-grid" id="pit-choices">
+              <button type="button" class="choice-btn is-selected" data-pit="stay">ステイアウト</button>
+              <button type="button" class="choice-btn" data-pit="soft">ソフト交換</button>
+              <button type="button" class="choice-btn" data-pit="medium">ミディアム</button>
+              <button type="button" class="choice-btn" data-pit="hard">ハード</button>
+              <button type="button" class="choice-btn" data-pit="inter">インター(小雨)</button>
+              <button type="button" class="choice-btn" data-pit="wet">ウェット(豪雨)</button>
+            </div>
+
+            <div class="btn-row mt">
+              <button id="btn-next-step" type="button" class="btn btn-primary btn-wide">5周進める ▶</button>
+              <button id="btn-toggle-step" type="button" class="btn btn-secondary">1周切替</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== ④ リザルト画面（肯定感＆多軸順位） ========== -->
+    <section id="screen-result" class="screen" hidden>
+      <div class="card result-hero">
+        <p class="eyebrow">RACE FINISH</p>
+        <div id="result-rank" class="result-rank">P1</div>
+        <div id="result-badges" class="badge-list">
+          <span class="badge badge-purple">ファステスト賞 +1pt</span>
+          <span class="badge badge-green">ルーキー最高位</span>
+          <span class="badge badge-cyan">猛追 +3ポジション</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">多軸リザルト</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><span>チーム内順位</span><strong id="kpi-team">1位</strong></div>
+          <div class="kpi"><span>ルーキー内順位</span><strong id="kpi-rookie">1位</strong></div>
+          <div class="kpi"><span>オーバーテイク</span><strong id="kpi-ot">4回</strong></div>
+          <div class="kpi"><span>獲得 R&D</span><strong id="kpi-rd">+35 pt</strong></div>
+        </div>
+      </div>
+
+      <div class="card speech-card">
+        <span class="speaker-tag" id="result-speaker">担当エンジニア・水野 ケン</span>
+        <p id="result-line">「やりきったな！胸を張っていい最高のレースだった！」</p>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-back-home" type="button" class="btn btn-primary btn-wide">ホームへ戻る</button>
+      </div>
+    </section>
+
+    <!-- ========== ⑤ 開発ツリー画面 ========== -->
+    <section id="screen-tech" class="screen" hidden>
+      <header class="topbar">
+        <h2 class="card-title no-margin">開発ツリー</h2>
+        <div class="topbar-right">
+          <span class="pill">所持 R&D: <strong id="tech-rd">30</strong> pt</span>
+          <button id="btn-tech-back" type="button" class="btn btn-secondary">ホームへ戻る</button>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">マシン開発（チーム）</h3>
+          <div id="tech-machine" class="tech-list">
+            <div class="tech-node">
+              <strong>フロントウイング改良</strong>
+              <p class="meta">コーナリング性能 +4（30 pt）</p>
+              <button type="button" class="btn btn-secondary btn-sm">開発する</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">ドライバースキル（個人）</h3>
+          <div id="tech-driver" class="tech-list">
+            <div class="tech-node">
+              <strong>ウェットライン習得</strong>
+              <p class="meta">雨天ペース低下を軽減（35 pt）</p>
+              <button type="button" class="btn btn-secondary btn-sm">習得する</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 読み込み順：① Three.js → ② データ・各UI → ③ ゲーム本体 → ④ 3Dワールド -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="kart_model.js"></script>
+  <script src="story_data.js"></script>
+  <script src="jargon.js"></script>
+  <script src="prologue.js"></script>
+  <script src="tech_data.js"></script>
+  <script src="tech_tree.js"></script>
+  <!-- <script src="data.js"></script> -->
+  <!-- <script src="garage3d.js"></script> -->
+  <script src="kart_model.js"></script>
+  <script src="game.js"></script>
+  <script src="world3d.js"></script>
+  <script src="bgm.js"></script>
+  <script src="world3d.js"></script>
+  <script src="credits.js"></script>
+</body>
+</html>
+<!-- ==========物語設定集========== -->
+
+<!--=====世界線=====-->
+<!-- 現代ベース（リアル寄りのオリジナルリーグ） -->
+<!-- 少し近未来（EVや新型空力・高度気象レーダーが当たり前） -->
+<!-- 青春ドラマ寄り（アカデミーや学生・若手中心の熱い空気感） -->
+<!-- 王道の熱血（努力と逆転・熱い無線） -->
+<!-- 無名のカート出身 ・ シミュレーター出身（実戦は新人） -->
+
+<!--=====キャラ設定=====-->
+<!--==主人公の相棒 - 担当エンジニア==-->
+<!--(deta.js参照)-->
+<!--id: "engineer_01",
+    name: "水野 ケン",
+    role: "担当エンジニア",
+    color: "#38bdf8",
+    personality: "冷静だけど、好走の時は誰より嬉しそうに褒めてくれる",
+    lines: {
+      raceStart: "条件はいい。自分の走りを信じよう。",
+      overtake: "ナイスオーバーテイク！今の飛び込み、完璧だったぞ。",
+      fastestLap: "ファステストラップ更新！パープルだ、最高の一周だ！",
+      rainStart: "雨が来た。ここからはお前の時間だ。",
+      goodFinish: "やりきったな。胸を張っていいレースだった。",
+      badFinish: "悔しいな。でもデータにしっかり光るラップが残ってる。次はやり返せる。",
+    },
+    -->
